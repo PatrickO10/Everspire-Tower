@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "tasks": [
+    {
+      "id": "NF-20261218-01",
+      "name": "Write 2,000 words in Chapter One",
+      "quadrant": 1,
+      "status": "open"
+    }
+  ]
+}

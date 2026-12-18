@@ -1,6 +1,6 @@
 # Everspire Tower
 
-The Command Center uses the owner's private Google Sheets database as the source of truth. Task creation writes a single row to `Tasks`; status changes update column F. Refresh on tab focus and every 30 seconds keeps ChatGPT's database edits visible. Dates, times and minutes remain blank for new tasks.
+The Command Center uses the owner's private Google Sheets database as the source of truth. Task creation writes a single row to `Tasks`; completion updates status and completion timestamp together, hides the task from the active matrix, and shows it in History. Refresh on tab focus and every 30 seconds keeps ChatGPT's database edits visible. Scheduling dates and start times remain blank; durations are blank unless specified or defined by the selected preset.
 
 ## One-time Google Cloud setup
 
@@ -16,8 +16,15 @@ The app requests only the `drive.file` scope; the Google Picker authorizes the s
 
 ## Expected database structure
 
-`Tasks!A:H`: ID, Action, Project, Quadrant, Minutes, Status, Date, Time. Quadrant is numeric 1–4. The dashboard requires this exact header and spreadsheet title. No edits are made to other tabs; no private data is written to GitHub. Task names are written as raw values, not formulas. The dashboard checks the database after writes.
+`Tasks!A:N`: ID, Action, Project, Quadrant, Minutes, Status, Date, Time, Added At, Finished At, XP, Task Type, Actual Minutes, Production Metric. Quadrant is numeric 1–4. The dashboard requires these exact headers and spreadsheet title. `Completion History` is a formula-backed view of completed task rows; do not edit the derived view. No private data is written to GitHub. Task names are written as raw values, not formulas. The dashboard checks the database after writes.
 
 ## Verification
 
-After connecting, confirm that existing sheet tasks appear in the four quadrants. Add a temporary Q2 task and verify its row in the Sheet, then change its completion status and verify column F. Finally refresh from another authorized browser. Do not claim synchronization is operational before the owner completes OAuth configuration and these live checks.
+After connecting, confirm that existing sheet tasks appear in the four quadrants. Add a temporary Q2 task and verify its row in the Sheet, then complete it and verify columns F, J and K plus the Completion History view. Finally refresh from another authorized browser. Do not claim synchronization is operational before the owner completes OAuth configuration and these live checks.
+
+## Version 2.1 — Completion lifecycle
+
+- The active Command Center displays open tasks only. History shows completed task records, including original quadrant, added/finished time in Asia/Bangkok, elapsed time, planned and actual duration, XP and optional production result. Timestamps use ISO UTC in the source database and display in Bangkok time in the dashboard.
+- Five quick presets create separate task IDs: drafting 10 min (10 XP), drafting 25 min (25 XP), language learning 5 min (5 XP), one chess puzzle (5 XP), and one memory palace word (3 XP). Generic new tasks receive 1 XP; existing open tasks without XP receive 1 at completion. Legacy completed tasks with blank XP and timestamps remain unscored and undated. XP is counted once per completed task ID, not for open tasks.
+- Complete via the checkbox, then use History → Record results for optional actual minutes and production metrics. No planned duration is assumed as actual. Tasks are not physically moved or deleted; the History view and spreadsheet projection share the canonical Tasks record. Daily recurrence is not enabled in this version.
+- Other clients (including ChatGPT) should add timestamp in I, XP in K and task type in L on creation, and update F, J and K together on completion. Never invent old timestamps or award retroactive XP without approval.
